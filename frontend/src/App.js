@@ -327,14 +327,14 @@ function App() {
                   className="btn btn-primary"
                   disabled={videoLoading || !videoFile}
                 >
-                  {videoLoading ? 'Uploading...' : '📤 Upload Video'}
+                  {videoLoading ? 'Uploading...' : '📤 Upload Photo'}
                 </button>
               )}
             </form>
 
             {videoId && (
               <div className="result-section">
-                <p className="success-text">✅ Video uploaded successfully!</p>
+                <p className="success-text">✅ Photo uploaded successfully!</p>
               </div>
             )}
           </div>

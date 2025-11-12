@@ -26,7 +26,7 @@ You now have a complete, production-ready text-to-speech application with:
 ## File Tree
 
 ```
-internshalaAssignment/
+AI-Lip-Sync-Video-Generator/
 │
 ├── README.md                          # Main documentation
 ├── SETUP_GUIDE.md                     # Installation instructions
@@ -57,7 +57,7 @@ internshalaAssignment/
 
 ### Terminal 1 - Start Backend
 ```bash
-cd /home/ajay/Desktop/internshalaAssignment/backend
+cd AI-Lip-Sync-Video-Generator/backend
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -66,7 +66,7 @@ python app.py
 
 ### Terminal 2 - Start Frontend
 ```bash
-cd /home/ajay/Desktop/internshalaAssignment/frontend
+cd /AI-Lip-Sync-Video-Generator/frontend
 npm install
 npm start
 ```
@@ -211,7 +211,7 @@ See **SETUP_GUIDE.md** for:
 ## Test the Application
 
 1. **Start both servers** (follow Quick Start Commands above)
-2. **Open** http://localhost:3000 in your browser
+2. **Open** http://localhost:3000 || :80 in your browser
 3. **Enter text:** "Hello, this is a test of the text to speech converter"
 4. **Select language:** English
 5. **Click:** "Convert to Speech"

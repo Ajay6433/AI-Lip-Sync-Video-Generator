@@ -16,7 +16,7 @@ A simple yet elegant text-to-speech application built with Python Flask backend 
 ## 📁 Project Structure
 
 ```
-internshalaAssignment/
+AI-Lip-Sync-Video-Generator/
 ├── backend/
 │   ├── app.py                 # Flask application
 │   ├── requirements.txt        # Python dependencies
@@ -39,7 +39,7 @@ internshalaAssignment/
 
 1. **Navigate to backend directory:**
    ```bash
-   cd /home/ajay/Desktop/internshalaAssignment/backend
+   cd /AI-Lip-Sync-Video-Generator/backend
    ```
 
 2. **Create a virtual environment (optional but recommended):**
@@ -63,7 +63,7 @@ internshalaAssignment/
 
 1. **Navigate to frontend directory:**
    ```bash
-   cd /home/ajay/Desktop/internshalaAssignment/frontend
+   cd /AI-Lip-Sync-Video-Generator/frontend
    ```
 
 2. **Install Node dependencies:**
@@ -75,7 +75,7 @@ internshalaAssignment/
    ```bash
    npm start
    ```
-   The frontend will open on `http://localhost:3000`
+   The frontend will open on `http://localhost:3000 || :80`
 
 ## 🔌 API Endpoints
 
