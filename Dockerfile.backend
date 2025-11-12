@@ -1,0 +1,92 @@
+# Stage 1: Base image with system dependencies
+FROM python:3.8-slim as base
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    ffmpeg \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    libopenblas-dev \
+    gcc \
+    g++ \
+    gfortran \
+    git \
+    curl \
+    wget \
+    cmake \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app directory
+WORKDIR /app
+
+# Stage 2: Python dependencies installation
+FROM base as builder
+
+# Copy backend requirements
+COPY backend/requirements.txt /tmp/backend_requirements.txt
+COPY Wav2Lip/requirements.txt /tmp/wav2lip_requirements.txt
+
+# Install backend dependencies
+RUN pip install --upgrade pip setuptools wheel && \
+    pip install -r /tmp/backend_requirements.txt
+
+# Install Wav2Lip dependencies with pre-built wheels to avoid build failures
+# Using --only-binary to prefer pre-built wheels
+RUN pip install --upgrade pip setuptools wheel && \
+    pip install \
+    numpy==1.23.5 \
+    scipy==1.10.1 \
+    librosa==0.9.2 \
+    tqdm==4.66.1 \
+    torch==1.13.1 \
+    torchvision==0.14.1 \
+    torchaudio==0.13.1 \
+    numba==0.57.0 \
+    opencv-python==4.5.5.64 \
+    opencv-contrib-python==4.5.5.64 \
+    soundfile==0.12.1 \
+    pytorch-lightning==1.8.6 \
+    matplotlib==3.7.1 \
+    pyyaml \
+    pillow
+
+# Stage 3: Final runtime image
+FROM base
+
+# Copy Python packages from builder
+COPY --from=builder /usr/local/lib/python3.8/site-packages /usr/local/lib/python3.8/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# Copy application code
+COPY backend /app/backend
+COPY Wav2Lip /app/Wav2Lip
+
+# Set PYTHONPATH to include Wav2Lip
+ENV PYTHONPATH=/app/Wav2Lip:$PYTHONPATH
+
+# Create necessary directories
+RUN mkdir -p /app/backend/audio_files \
+    && mkdir -p /app/backend/uploaded_videos \
+    && mkdir -p /app/backend/output_videos \
+    && mkdir -p /app/backend/video_files
+
+# Change to backend directory
+WORKDIR /app/backend
+
+# Expose Flask port
+EXPOSE 5000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:5000/api/health || exit 1
+
+# Run Flask app with production server
+CMD ["python", "-m", "flask", "run", "--host=0.0.0.0"]

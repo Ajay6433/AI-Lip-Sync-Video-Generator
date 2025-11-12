@@ -1,0 +1,65 @@
+version: '3.9'
+
+services:
+  # Backend service
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: tts-wav2lip-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_DEBUG=False
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Persistent storage for generated files
+      - audio_files:/app/backend/audio_files
+      - uploaded_videos:/app/backend/uploaded_videos
+      - output_videos:/app/backend/output_videos
+      - wav2lip_cache:/app/Wav2Lip/checkpoints
+    restart: unless-stopped
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Frontend service
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: tts-wav2lip-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  audio_files:
+    driver: local
+  uploaded_videos:
+    driver: local
+  output_videos:
+    driver: local
+  wav2lip_cache:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge
